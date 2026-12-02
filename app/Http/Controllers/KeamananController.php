@@ -22,15 +22,20 @@ class KeamananController extends Controller
                 Anggota::firstOrCreate(['kode_anggota' => $row['kode_anggota']], $row);
             }
         }
+                // Validasi input pencarian dan pengurutan
+        $validated = $request->validate([
+            'q' => 'nullable|string|max:100',
+            'sort' => 'nullable|string|max:30',
+        ]);
 
-        // 1. WHITELIST KOLOM PENGURUTAN (Mencegah SQLi pada nama kolom dinamis)
+        // 1. WHITELIST KOLOM PENGURUTAN
         $kolomDiizinkan = ['kode_anggota', 'nama'];
-        $sortInput = $request->query('sort', 'kode_anggota');
+        $sortInput = $validated['sort'] ?? 'kode_anggota';
 
         $sort = in_array($sortInput, $kolomDiizinkan, true) ? $sortInput : 'kode_anggota';
 
-        // 2. PENCARIAN AMAN ANTI-SQL INJECTION (Eloquent ORM Parameter Binding)
-        $keyword = $request->query('q');
+        // 2. PENCARIAN AMAN ANTI-SQL INJECTION
+        $keyword = $validated['q'] ?? null;
         $query = Anggota::query();
 
         if (!empty($keyword)) {
